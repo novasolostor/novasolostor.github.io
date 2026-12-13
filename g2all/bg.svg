@@ -96,13 +96,17 @@
   <text x="800" y="605" text-anchor="middle" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="104" letter-spacing="4" fill="url(#solo)" filter="url(#neon)">SOLO</text>
   <text x="800" y="648" text-anchor="middle" font-family="Arial Black, Impact, Arial, sans-serif" font-weight="900" font-size="36" letter-spacing="11" fill="#ffffff">GAME STORE</text>
 
-  <g fill="#e8fff6" font-family="Arial, sans-serif" font-weight="700" font-size="33" letter-spacing="3">
+  <g fill="#eafff8" font-family="Arial, sans-serif" font-weight="700" font-size="33" letter-spacing="3">
     <text x="152" y="404">DEV NOVA</text>
     <text x="1448" y="404" text-anchor="end">DEV NOVA</text>
   </g>
   <g stroke="#7dff3e" stroke-width="2" opacity="0.55">
     <line x1="152" y1="422" x2="326" y2="422"/>
     <line x1="1274" y1="422" x2="1448" y2="422"/>
+  </g>
+  <g fill="#cfe9df" font-family="Arial, sans-serif" font-size="16" opacity="0.8">
+    <text x="239" y="445" text-anchor="middle">ديف نوفا</text>
+    <text x="1361" y="445" text-anchor="middle">ديف نوفا</text>
   </g>
 
   <rect width="1600" height="900" fill="url(#bg)" opacity="0.0"/>
