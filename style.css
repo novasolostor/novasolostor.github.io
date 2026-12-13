@@ -15,25 +15,7 @@ body {
     padding: 0;
     overflow: hidden;
     background-color: #080809;
-    background-image:
-        linear-gradient(
-            90deg,
-            #080809 0%,
-            rgba(8, 8, 9, 0.85) 8%,
-            rgba(8, 8, 9, 0) 22%,
-            rgba(8, 8, 9, 0) 78%,
-            rgba(8, 8, 9, 0.85) 92%,
-            #080809 100%
-        ),
-        linear-gradient(
-            180deg,
-            rgba(46, 140, 30, 0.42) 0%,
-            rgba(38, 118, 26, 0.30) 3.4%,
-            rgba(28, 92, 20, 0.18) 6.8%,
-            rgba(18, 60, 14, 0.08) 10.1%,
-            rgba(8, 30, 6, 0.03) 12.8%,
-            rgba(8, 8, 9, 0) 15%
-        );
+    background-image: none;
     background-position: center top;
     background-repeat: no-repeat;
     color: white;
@@ -53,8 +35,8 @@ body::before {
     background-position: center center;
     background-repeat: no-repeat;
     background-size: 100% 100%;
-    opacity: 0.55;
-    filter: hue-rotate(105deg) saturate(1.15);
+    opacity: 0.75;
+    filter: hue-rotate(105deg) saturate(1.25) brightness(1.15);
 }
 
 #menu,
