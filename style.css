@@ -202,20 +202,20 @@ hr {
 .btn-alt {
     background: linear-gradient(
         180deg,
-        #a52b0b 0%,
-        #6b1905 100%
+        #2f8f14 0%,
+        #17520a 100%
     );
-    border-color: #bd4725;
+    border-color: #96eb5a;
 }
 
 .btn-alt:hover {
     background: linear-gradient(
         180deg,
-        #d44216 0%,
-        #8f2308 100%
+        #4fd41f 0%,
+        #2a7d12 100%
     );
-    border-color: #e56a3c;
-    box-shadow: 0 0 12px rgba(190, 55, 15, 0.4);
+    border-color: #b6ff7a;
+    box-shadow: 0 0 12px rgba(70, 200, 40, 0.45);
 }
 
 .btn-multi {
