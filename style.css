@@ -15,7 +15,11 @@ body {
     padding: 0;
     overflow: hidden;
     background-color: #080809;
-    background-image: none;
+    background-image: url("bg2.svg?v=10");
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     background-position: center top;
     background-repeat: no-repeat;
     color: white;
