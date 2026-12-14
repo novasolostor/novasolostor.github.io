@@ -1,0 +1,49 @@
+name: Check upstream WebKit autoloader
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read our base version
+        id: base
+        run: echo "tag=$(head -n1 ps5/upstream-base.txt | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Ask upstream for the newest release
+        id: up
+        run: |
+          set -e
+          json=$(curl -fsSL -H 'Accept: application/vnd.github+json' \
+            https://api.github.com/repos/itsPLK/ps5-webkit-autoloader/releases/latest)
+          tag=$(printf '%s' "$json" | python3 -c "import sys,json;print(json.load(sys.stdin)['tag_name'])")
+          url=$(printf '%s' "$json" | python3 -c "import sys,json;print(json.load(sys.stdin)['html_url'])")
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Open an issue when upstream moves ahead
+        if: steps.up.outputs.tag != steps.base.outputs.tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEW: ${{ steps.up.outputs.tag }}
+          OLD: ${{ steps.base.outputs.tag }}
+          URL: ${{ steps.up.outputs.url }}
+        run: |
+          set -e
+          title="Upstream itsPLK ps5-webkit-autoloader is at $NEW (we are on $OLD)"
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then echo "issue #$existing already open"; exit 0; fi
+          gh issue create --title "$title" --body "Upstream released $NEW. We are based on $OLD.
+
+          Release: $URL
+
+          What to do: fetch the new release, diff it against ps5/upstream-overlay, rebuild ps5/app, update ps5/upstream-base.txt and ps5/NOTICE.md, then re-run the checks (file self-check counts, auto-start, retry counter)."
