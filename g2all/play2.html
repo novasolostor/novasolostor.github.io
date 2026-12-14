@@ -29,6 +29,21 @@
   @media (orientation: portrait){ body{ background-size: cover !important; } }
   h1, #msgs, .special, p, span, div { color: #ffffff !important; }
   h1, #msgs { text-shadow: 0 2px 8px #000, 0 0 2px #000; }
+
+  /* console browsers paint the html background across the whole viewport */
+  html {
+    background: #02070a url("bg2.jpg?v=13") no-repeat center center !important;
+    background-size: cover !important;
+    -webkit-background-size: cover !important;
+    background-color: #02070a !important;
+    min-height: 100% !important;
+    height: 100% !important;
+  }
+  body {
+    background: transparent !important;
+    min-height: 100% !important;
+    height: auto !important;
+  }
 </style>
 </head>
 <body>
