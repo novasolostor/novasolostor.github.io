@@ -1,49 +1,123 @@
-name: Check upstream WebKit autoloader
+# Daily upstream check for the PS5 section.
+#
+# Compares the newest itsPLK/ps5-webkit-autoloader release with ps5/upstream-base.txt.
+# If upstream moved, it rebuilds ps5/app from that release with the Solo & Nova
+# overlay, runs every check the original build passed, and only then commits.
+# A failed check commits nothing, leaves the tree untouched and opens an issue
+# naming the check, with the log.
+#
+# Safety rules baked in: no force-push, no history rewrite, the previous ps5/app
+# stays in history (revert the commit, or use the ps5-app-<version> tag), and a
+# pre-release is ignored unless the current base is itself a pre-release.
+name: Upstream watch (rebuild ps5/app)
 
 on:
   schedule:
-    - cron: '0 6 * * *'
+    - cron: '17 4 * * *'
   workflow_dispatch:
+    inputs:
+      force_tag:
+        description: 'Rebuild from this upstream tag even if it is not newer (e.g. v0.9.0)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Run every check but leave the result uncommitted'
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
   issues: write
 
+concurrency:
+  group: upstream-watch
+  cancel-in-progress: false
+
 jobs:
-  check:
+  update:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Read our base version
-        id: base
-        run: echo "tag=$(head -n1 ps5/upstream-base.txt | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
-
-      - name: Ask upstream for the newest release
-        id: up
+      - name: Toolchain
         run: |
-          set -e
-          json=$(curl -fsSL -H 'Accept: application/vnd.github+json' \
-            https://api.github.com/repos/itsPLK/ps5-webkit-autoloader/releases/latest)
-          tag=$(printf '%s' "$json" | python3 -c "import sys,json;print(json.load(sys.stdin)['tag_name'])")
-          url=$(printf '%s' "$json" | python3 -c "import sys,json;print(json.load(sys.stdin)['html_url'])")
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends librsvg2-bin nodejs npm python3
+          npm install --no-save --prefix "$RUNNER_TEMP/verify" puppeteer-core@23
+          echo "NODE_PATH=$RUNNER_TEMP/verify/node_modules" >> "$GITHUB_ENV"
 
-      - name: Open an issue when upstream moves ahead
-        if: steps.up.outputs.tag != steps.base.outputs.tag
+      - name: Rebuild and verify
+        id: update
+        continue-on-error: true
+        env:
+          FORCE_TAG: ${{ inputs.force_tag }}
+        run: bash ps5/ci/update.sh
+
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: upstream-watch-log
+          path: ${{ runner.temp }}/update/update.log
+          if-no-files-found: ignore
+
+      - name: Open an issue when a check blocks the update
+        if: steps.update.outcome == 'failure'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NEW: ${{ steps.up.outputs.tag }}
-          OLD: ${{ steps.base.outputs.tag }}
-          URL: ${{ steps.up.outputs.url }}
         run: |
-          set -e
-          title="Upstream itsPLK ps5-webkit-autoloader is at $NEW (we are on $OLD)"
-          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number // empty')
-          if [ -n "$existing" ]; then echo "issue #$existing already open"; exit 0; fi
-          gh issue create --title "$title" --body "Upstream released $NEW. We are based on $OLD.
+          STATE="$RUNNER_TEMP/update/state.json"
+          CHECK="$(python3 -c "import json;print(json.load(open('$STATE'))['failed_check'])" 2>/dev/null || echo 'unknown')"
+          {
+            echo "The automatic rebuild stopped at **${CHECK}**."
+            echo
+            echo "Nothing was committed. \`ps5/app\` is exactly as it was, and the site keeps serving the previous build."
+            echo
+            echo "Usual causes: upstream changed a file the overlay patches (merge it in \`ps5/upstream-overlay/\` and refresh \`ps5/upstream-overlay/MANIFEST.json\`), upstream changed the page structure the overlay anchors on, or a verification check failed."
+            echo
+            echo '```'
+            tail -n 80 "$RUNNER_TEMP/update/update.log"
+            echo '```'
+          } > "$RUNNER_TEMP/issue.md"
+          gh issue create --title "Upstream update blocked: ${CHECK}" --body-file "$RUNNER_TEMP/issue.md" || true
+          echo "::error::Upstream update blocked at ${CHECK}"
+          exit 1
 
-          Release: $URL
-
-          What to do: fetch the new release, diff it against ps5/upstream-overlay, rebuild ps5/app, update ps5/upstream-base.txt and ps5/NOTICE.md, then re-run the checks (file self-check counts, auto-start, retry counter)."
+      - name: Commit the rebuilt app
+        if: steps.update.outcome == 'success'
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          STATE="$RUNNER_TEMP/update/state.json"
+          STATUS="$(jq -r '.status // "unknown"' "$STATE")"
+          TAG="$(jq -r '.tag // ""' "$STATE")"
+          VERSION="$(jq -r '.version // ""' "$STATE")"
+          if [ "$STATUS" != "updated" ]; then
+            echo "Nothing to commit (status: $STATUS)."
+            exit 0
+          fi
+          git status --short | head -40
+          if [ "${DRY_RUN}" = "true" ]; then
+            echo "Dry run: every check passed, leaving the result uncommitted."
+            exit 0
+          fi
+          git config user.name "solo-nova-upstream-watch"
+          git config user.email "actions@users.noreply.github.com"
+          git add ps5
+          git commit -m "ps5: rebuild app from upstream ${TAG} (${VERSION})"
+          if ! git rev-parse "ps5-app-${VERSION}" >/dev/null 2>&1; then
+            git tag "ps5-app-${VERSION}"
+          fi
+          # Never force. If main moved while we were building, rebase and retry once.
+          if ! git push origin "HEAD:${GITHUB_REF_NAME}"; then
+            echo "Push rejected; rebasing on the new tip and retrying once."
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+          git push origin "ps5-app-${VERSION}"
+          echo "::notice::Rebuilt ps5/app from ${TAG} as ${VERSION} and pushed."

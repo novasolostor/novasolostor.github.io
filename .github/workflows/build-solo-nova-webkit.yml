@@ -1,45 +1,69 @@
-# Builds the Solo & Nova WebKit Autoloader installer ELF and PC host.
+# Builds the Solo & Nova installer ELF (the homescreen app) and the PC host.
 #
-# Manual only: this workflow never runs on push, so it cannot affect the
-# GitHub Pages deployment of the PS4 host.
+# Manual only: this workflow never runs on push, so it cannot affect the Pages
+# deployment of the PS4 host.
 #
-# It clones upstream itsPLK/ps5-webkit-autoloader v0.9.0, applies the overlay in
-# ps5/upstream-overlay/, and builds with upstream's own Docker SDK recipe. The
-# only thing this repo adds is the branding and the page changes; no exploit,
-# offset or payload file is modified.
+# It clones upstream at the tag recorded in ps5/upstream-base.txt, applies the
+# overlay in ps5/upstream-overlay/, and builds with upstream's own Docker SDK
+# recipe. It then checks the artifact really is ours (app name and version string
+# inside the binary), puts it in ps5/download/, links it on the landing page and
+# commits that. Nothing is force-pushed and the previous ELF stays in history.
 name: Build Solo & Nova WebKit Autoloader
 
 on:
   workflow_dispatch:
     inputs:
       custom_version:
-        description: 'Version suffix appended to the base version 1.0.0'
+        description: 'Version suffix appended to 1.0.0'
         required: false
         default: 'solonova-0.9.0'
+      commit:
+        description: 'Commit the built ELF into ps5/download and link it on the page'
+        type: boolean
+        default: true
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: build-solo-nova-elf
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - name: Checkout this site
         uses: actions/checkout@v4
         with:
           path: site
+          fetch-depth: 0
+
+      - name: Read the upstream tag
+        id: base
+        run: |
+          TAG="$(tr -d '[:space:]' < site/ps5/upstream-base.txt)"
+          test -n "$TAG" || { echo "ps5/upstream-base.txt is empty"; exit 1; }
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Building from upstream $TAG"
 
       - name: Check the overlay is present
         run: test -f site/ps5/upstream-overlay/frontend/autoloader/app.js
 
-      - name: Fetch upstream v0.9.0
+      - name: Fetch upstream
         run: |
-          git clone --branch v0.9.0 --depth 1 https://github.com/itsPLK/ps5-webkit-autoloader.git upstream
+          git clone --branch "${{ steps.base.outputs.tag }}" --depth 1 \
+            --recurse-submodules --shallow-submodules \
+            https://github.com/itsPLK/ps5-webkit-autoloader.git upstream
           cd upstream
-          git submodule update --init --recursive
+          git submodule update --init --recursive --depth 1
 
       - name: Apply the Solo & Nova overlay
-        run: cp -a site/ps5/upstream-overlay/. upstream/
+        run: |
+          cp -a site/ps5/upstream-overlay/. upstream/
+          python3 site/ps5/ci/check-overlay.py --upstream upstream \
+            --overlay site/ps5/upstream-overlay --stage post
 
       - name: Install icon renderer and page tooling
         run: |
@@ -59,17 +83,101 @@ jobs:
           chmod +x build_release.sh tools/download_deps.sh
           ./build_release.sh
 
-      - name: Collect artifacts
+      - name: Verify the artifact is our build
+        id: verify
         run: |
-          mkdir -p out
-          cp upstream/webkit-autoloader-installer_v*.elf out/
-          cp upstream/webkit-autoloader-host_v*.py out/
-          (cd out && sha256sum * > SHA256SUMS.txt)
-          ls -l out
+          set -euo pipefail
+          ELF="$(ls upstream/webkit-autoloader-installer_v*.elf)"
+          HOST="$(ls upstream/webkit-autoloader-host_v*.py)"
+          VERSION="$(basename "$ELF" | sed 's/^webkit-autoloader-installer_v//; s/\.elf$//')"
+          SIZE="$(stat -c %s "$ELF")"
+          echo "elf=$ELF" >> "$GITHUB_OUTPUT"
+          echo "host=$HOST" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "ELF: $ELF ($SIZE bytes, version $VERSION)"
+          test "$SIZE" -gt 1000000 || { echo "::error::ELF is only $SIZE bytes"; exit 1; }
+          if ! strings "$ELF" | grep -q "Solo & Nova WebKit"; then
+            echo "::error::app name not found inside the ELF - this is not our build"
+            exit 1
+          fi
+          if ! strings "$ELF" | grep -q "$VERSION"; then
+            echo "::error::version string $VERSION not found inside the ELF"
+            exit 1
+          fi
+          # The registry names every embedded file, so this proves the ELF carries
+          # our page and not upstream's.
+          if ! strings "$ELF" | grep -q "/app/${VERSION}/index.html"; then
+            echo "::error::the ELF does not embed a page for ${VERSION}"
+            exit 1
+          fi
+          strings "$ELF" | grep -m1 "Solo & Nova WebKit" || true
+          sha256sum "$ELF" "$HOST"
 
-      - name: Upload artifacts
+      - name: Put the artifact where the site serves it
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.verify.outputs.version }}"
+          mkdir -p site/ps5/download
+          cp "${{ steps.verify.outputs.elf }}" "site/ps5/download/webkit-autoloader-installer_v${VERSION}.elf"
+          cp "${{ steps.verify.outputs.host }}" "site/ps5/download/solo-nova-webkit-autoloader-host_${VERSION}.py"
+          # Keep exactly one installer and one host download.
+          find site/ps5/download -name 'webkit-autoloader-installer_v*.elf' ! -name "webkit-autoloader-installer_v${VERSION}.elf" -delete
+          find site/ps5/download -name 'solo-nova-webkit-autoloader-host_*.py' ! -name "solo-nova-webkit-autoloader-host_${VERSION}.py" -delete
+          python3 site/ps5/ci/link-installer.py --root site/ps5 \
+            --file "webkit-autoloader-installer_v${VERSION}.elf"
+          python3 site/ps5/ci/check-colours.py site/ps5
+          ls -l site/ps5/download
+
+      - name: Upload the artifact
         uses: actions/upload-artifact@v4
         with:
           name: solo-nova-webkit-artifacts
-          path: out/*
+          path: |
+            site/ps5/download/webkit-autoloader-installer_v*.elf
+            site/ps5/download/solo-nova-webkit-autoloader-host_*.py
           if-no-files-found: error
+
+      - name: Commit
+        if: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.verify.outputs.version }}"
+          cd site
+          if git diff --quiet -- ps5; then
+            echo "No change to commit."
+            exit 0
+          fi
+          git config user.name "solo-nova-build"
+          git config user.email "actions@users.noreply.github.com"
+          git add ps5/download ps5/index.html
+          git commit -m "ps5: add installer ELF built from upstream (${VERSION})"
+          if ! git rev-parse "ps5-elf-${VERSION}" >/dev/null 2>&1; then
+            git tag "ps5-elf-${VERSION}"
+          fi
+          if ! git push origin "HEAD:${GITHUB_REF_NAME}"; then
+            echo "Push rejected; rebasing once."
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+          git push origin "ps5-elf-${VERSION}"
+          echo "::notice::Installer ELF ${VERSION} is now in ps5/download and linked on the page."
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "## Solo & Nova installer build"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| upstream | ${{ steps.base.outputs.tag }} |"
+            echo "| version | ${{ steps.verify.outputs.version }} |"
+            echo "| ELF size | ${{ steps.verify.outputs.size }} bytes |"
+            echo
+            if [ -f "site/ps5/download/webkit-autoloader-installer_v${{ steps.verify.outputs.version }}.elf" ]; then
+              echo "Artifact committed: \`ps5/download/webkit-autoloader-installer_v${{ steps.verify.outputs.version }}.elf\`"
+            else
+              echo "No artifact committed."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

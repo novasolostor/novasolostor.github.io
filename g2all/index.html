@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html>
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PS4 [5.05] 7.00 - 14.02 FW GoldHen Host by Solo &amp; Nova</title>
 <link rel="stylesheet" href="../style.css">
 <style>
@@ -52,8 +51,6 @@ if (!isPS4) {
     if (window.applicationCache.status == '0') {
         if (fwNum == 5.05 || fwNum == 5.07) {
             window.location.replace("cache505.html");
-        } else if (fwNum == 6.72) {
-            window.location.replace("../672goldhen/index.html");
         } else if (fwNum >= 7.00 && fwNum <= 8.52) {
             window.location.replace("cache700.html");
         } else if (fwNum >= 9.00 && fwNum <= 14.02) {
@@ -69,9 +66,6 @@ if (!isPS4) {
             script.src = "505/exploit.js";
             script.onerror = onScriptError;
             document.head.appendChild(script);
-        }
-        else if (fwNum == 6.72) {
-            window.location.replace("../672goldhen/index.html");
         }
         else if (fwNum >= 7.00 && fwNum <= 8.52) {
             var script = document.createElement('script');
@@ -93,7 +87,12 @@ if (!isPS4) {
 <hr>
 <h1 id=msgs>Loading GoldHen v2.4b18.14... Please Wait</h1>
 <h1 class="special">Special Thanks to: Solo &amp; Nova</h1>
-
+<div id="ps5entry" style="position:relative;z-index:1;text-align:center;margin-top:24px;">
+  <div style="display:inline-block;background:rgba(5,7,10,0.88);border:1px solid #1d2a1f;border-radius:12px;padding:14px 22px;">
+    <a class="btn btn-alt" href="../ps5/index.html" style="display:inline-block;width:auto;padding:0 24px;line-height:44px;text-decoration:none;color:#ffffff !important;">PS5 WebKit Autoloader</a>
+    <p style="margin:10px 0 0;font-size:14px;color:#b9c7ba !important;">PS5 firmware 3.00 - 13.60</p>
+  </div>
+</div>
 <script>
 </script>
 </body>

@@ -1,0 +1,83 @@
+{
+ "base_commit": "97710d020104bf0800bd639b93b3c023b8ffd6e5",
+ "base_tag": "v0.9.0",
+ "files": {
+  "Makefile": {
+   "base_sha256": "ec9191a53a394e295b5cbc3802f3f5326a6db8f6ebc811763fbc67232ef7848e",
+   "origin": "patched",
+   "overlay_sha256": "4a200c89258d2f39cf2880eacb4e6349187a0d7dfc659775f5da46d7fd3df27e"
+  },
+  "assets/icon.svg": {
+   "base_sha256": "50551d47dc962b47d51fba9358c25c905f98bbb832c59c8dd68b681fadaa6b44",
+   "origin": "owned",
+   "overlay_sha256": "40d018d01a9fd43b9142bc23d589f1861a4082b9dfec3af2ab771b2d85b025ed"
+  },
+  "assets/param.json.template": {
+   "base_sha256": "034801759e20ca647f7742bbdde686cfc6fc207c1e966a01b763697dd693236f",
+   "origin": "patched",
+   "overlay_sha256": "2812f4cd8fb4c6257ad9c605715ff5a5587fce6226284f615c52b056c2df310e"
+  },
+  "frontend/autoloader/app.js": {
+   "base_sha256": "806c5f3705ef43f320bf194d5dc04d45c010300730e81eef617b59a0db5f54a5",
+   "origin": "owned",
+   "overlay_sha256": "c5bf0eaf295a4bfbc1e32148b2a85bca66fecf51010365f8a6ffb3ddad79fc57"
+  },
+  "frontend/autoloader/index.html": {
+   "base_sha256": "4666a4df811a1833b42c3fb3d881dc2bedf67beefe6a46ed3ac597c292473bfc",
+   "origin": "owned",
+   "overlay_sha256": "6949cf7d7295933c83e394add273486876f7c1f69ef13034a5189bc45095323b"
+  },
+  "frontend/autoloader/style.css": {
+   "base_sha256": "871dc4951438a33ba9fab962fa24ee3334c3f4cc7c4ab46b8ded26b1d39967b1",
+   "origin": "owned",
+   "overlay_sha256": "43070e9b53fa26a651e393c594c05bace487793ee6fa804f6d37cc4d9a11f3e0"
+  },
+  "frontend/installer-page/index.html": {
+   "base_sha256": "8143c7c6544202ded3cafce569c3e078f64c295d6d8fa653892878d19d5eb76d",
+   "origin": "owned",
+   "overlay_sha256": "b005ba1cc018fcdcb06b7bdf495d4cefd9dcf2101137eeaa49a4db4ca1b7a22b"
+  },
+  "frontend/installer-page/logo.svg": {
+   "base_sha256": null,
+   "origin": "owned",
+   "overlay_sha256": "40d018d01a9fd43b9142bc23d589f1861a4082b9dfec3af2ab771b2d85b025ed"
+  },
+  "frontend/pointer/index.html": {
+   "base_sha256": "5ea116561add7fb6228784114d96ad03e7e89ee295d05cc729834fc2a538bfc0",
+   "origin": "owned",
+   "overlay_sha256": "ef0f14a5bd81e09b3140962f4bd4282898560a406f36586263a7de8c007d3239"
+  },
+  "include/installer_config.h": {
+   "base_sha256": "b672db8b1eda6c309a16287482971f47d7a035c6611fc89086c11c87c3b21228",
+   "origin": "patched",
+   "overlay_sha256": "25bc72131ec84d191cd8eae39d4d64ea9a667f8385aef670f6430873185680c9"
+  },
+  "include/wkali.h": {
+   "base_sha256": "549e3caa5797a30939ebfaa8383e8b55dd86b7d57122a008a964f53f9c8d36d8",
+   "origin": "patched",
+   "overlay_sha256": "9b71043d69f2a1477b710b3a44afe2db5ee929a0d6db96fde1bf7a393ef63c31"
+  },
+  "src/main.c": {
+   "base_sha256": "058f46ac07ffff44426e9acbfa122d9c9a5c444d0fa9ddf5980b37b663d31457",
+   "origin": "patched",
+   "overlay_sha256": "7784acabb5c156d24295d8a75c1743e514c30a1070f8707d2335619c576e2808"
+  },
+  "tools/build_modular_page.py": {
+   "base_sha256": "3309300ea494e0a07a0ee258fecdf87599a7fdc48fe646638139d0b9a76c9808",
+   "origin": "patched",
+   "overlay_sha256": "1b7f4779511c4b7b0f9f0590a350bbd7a21933c7d4697a136fbe22d2baa92eb9"
+  },
+  "tools/test_installer.js": {
+   "base_sha256": "b0e3d8ce0792f1901cacf6312fa666a8f2f43fc1dc71f88feeba21df6e31cd97",
+   "origin": "patched",
+   "overlay_sha256": "e58718b8c554510db807d8343236e2a1534983942186f86f168084653cef7ef2"
+  },
+  "tools/test_selection_flow.js": {
+   "base_sha256": "16e54baa415f0f5ea0338da56e712ef2c63bc262fdbb04cf580fa2b19492ba03",
+   "origin": "patched",
+   "overlay_sha256": "db9bb0530c878f6f777113a45d1d1c1b6c37f8e325c42eeb152ca5215375e4cb"
+  }
+ },
+ "note": "owned = we replace this file completely; patched = upstream file we must keep in sync, and base_sha256 is the upstream copy this overlay was written against.",
+ "upstream": "itsPLK/ps5-webkit-autoloader"
+}

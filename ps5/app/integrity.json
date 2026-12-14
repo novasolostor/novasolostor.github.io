@@ -1,12 +1,12 @@
 {
  "files": {
   "app.js": {
-   "sha256": "0b0fa3f1da1decc83ba0894c21a62dce2e2161e68c00999e99a30257e74e63e4",
-   "size": 14749
+   "sha256": "c5bf0eaf295a4bfbc1e32148b2a85bca66fecf51010365f8a6ffb3ddad79fc57",
+   "size": 17044
   },
   "index.html": {
-   "sha256": "aaa2ea816c1ad86098c56b492c99300cf9f694f882d249dbbcc483d7e6902aca",
-   "size": 2226
+   "sha256": "3848721178ea14fd77c966800d1f0bb9d9a8bc3d34468e1006f0879b32cae443",
+   "size": 2923
   },
   "offsets/10.00.js": {
    "sha256": "23a0e624f4b566b8188c47486177eaf0fe4853148ffe1eaba9894650d3b22a65",
@@ -225,8 +225,8 @@
    "size": 1799
   },
   "style.css": {
-   "sha256": "762c268aa17d258f4b045b92190e31561db7a05b3da01f5731c9ebd1bcf7d91c",
-   "size": 8865
+   "sha256": "43070e9b53fa26a651e393c594c05bace487793ee6fa804f6d37cc4d9a11f3e0",
+   "size": 10322
   },
   "vendor/wobkot/LICENSE.txt": {
    "sha256": "238b5dc7cd9c44ee88f43f147f29664bdcea7c514541d80fdfbb38c7a9624acb",
@@ -253,6 +253,6 @@
    "size": 27426
   }
  },
- "generated": "2026-12-14 00:51 UTC",
+ "generated": "2026-12-14 00:54 UTC",
  "version": "1.0.0-solonova-0.9.0"
 }

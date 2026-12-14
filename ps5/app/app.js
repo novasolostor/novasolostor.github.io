@@ -11,6 +11,8 @@
   if (!output || document.getElementById('loader')) return;
 
   var MAX_ATTEMPTS = 3;
+  var DELAY_KEY = 'sn_wkal_payload_delay';
+  var MAX_DELAY = 10;
   var RETRY_DELAY = 8;
   var WATCHDOG_MS = 150000;
   var CHECK_SKIP_BYTES = 262144;
@@ -53,6 +55,7 @@
   var noticeLink = element('a', 'noticeLink', notice, 'NOTICE.md');
   noticeLink.href = 'https://github.com/novasolostore/novasolostore.github.io/blob/main/ps5/NOTICE.md';
 
+  var delaySelect = document.getElementById('snDelay');
   var attemptChip = document.getElementById('snAttempt');
   var checkChip = document.getElementById('snCheck');
   var panel = document.getElementById('snPanel');
@@ -98,12 +101,71 @@
   paintAttempt();
 
   if (attempt > 1) {
-    var attemptLine = document.createElement('div');
-    attemptLine.className = 'log-line log-info';
-    attemptLine.textContent = '[i] Attempt ' + attempt + ' of ' + MAX_ATTEMPTS +
-      ' - started automatically after the previous run did not finish';
-    output.appendChild(attemptLine);
+    logLine('[i] Attempt ' + attempt + ' of ' + MAX_ATTEMPTS +
+      ' - started automatically after the previous run did not finish', 'info');
   }
+
+  function readDelay() {
+    var stored = 0;
+    try { stored = parseInt(window.localStorage.getItem(DELAY_KEY) || '0', 10); } catch (error) { }
+    if (isNaN(stored) || stored < 0) stored = 0;
+    return Math.min(stored, MAX_DELAY);
+  }
+
+  function writeDelay(value) {
+    try { window.localStorage.setItem(DELAY_KEY, String(value)); } catch (error) { }
+  }
+
+  var payloadDelay = readDelay();
+  var delayApplied = false;
+
+  function paintDelay() {
+    if (delaySelect) delaySelect.value = String(payloadDelay);
+  }
+  paintDelay();
+
+  if (delaySelect) {
+    delaySelect.addEventListener('change', function () {
+      var next = parseInt(delaySelect.value, 10);
+      if (isNaN(next) || next < 0) next = 0;
+      payloadDelay = Math.min(next, MAX_DELAY);
+      writeDelay(payloadDelay);
+      paintDelay();
+    });
+  }
+
+  function logLine(text, kind) {
+    var line = document.createElement('div');
+    line.className = 'log-line log-' + (kind || 'info');
+    line.textContent = text;
+    output.appendChild(line);
+  }
+
+  // The delay sits on the only page-level seam between the exploit stage and the
+  // payload stage: the queue's request for the first payload. It waits, logs the
+  // wait, then lets the original request through. No payload or exploit code is
+  // touched, and the wait happens once per page load.
+  function installPayloadDelay() {
+    if (typeof window.fetch !== 'function' || window.fetch.__snDelayWrapped) return;
+    var nativeFetch = window.fetch;
+    var wrapped = function (input, init) {
+      var url = typeof input === 'string' ? input : (input && input.url) || '';
+      var isPayloadStage = /(^|\/)payloads\/autoloader\.js(\?|$)/.test(url);
+      if (!isPayloadStage || delayApplied || payloadDelay <= 0) {
+        return nativeFetch.call(window, input, init);
+      }
+      delayApplied = true;
+      logLine('[i] Waiting ' + payloadDelay + ' second' + (payloadDelay === 1 ? '' : 's') +
+        ' before loading payloads (delay setting)', 'info');
+      update(percent, 'Waiting ' + payloadDelay + 's before payloads...');
+      return new Promise(function (resolve) {
+        setTimeout(function () { resolve(nativeFetch.call(window, input, init)); }, payloadDelay * 1000);
+      });
+    };
+    wrapped.__snDelayWrapped = true;
+    window.fetch = wrapped;
+  }
+  installPayloadDelay();
 
   function setCheck(text, state) {
     if (!checkChip) return;
