@@ -1,0 +1,75 @@
+# Builds the Solo & Nova WebKit Autoloader installer ELF and PC host.
+#
+# Manual only: this workflow never runs on push, so it cannot affect the
+# GitHub Pages deployment of the PS4 host.
+#
+# It clones upstream itsPLK/ps5-webkit-autoloader v0.9.0, applies the overlay in
+# ps5/upstream-overlay/, and builds with upstream's own Docker SDK recipe. The
+# only thing this repo adds is the branding and the page changes; no exploit,
+# offset or payload file is modified.
+name: Build Solo & Nova WebKit Autoloader
+
+on:
+  workflow_dispatch:
+    inputs:
+      custom_version:
+        description: 'Version suffix appended to the base version 1.0.0'
+        required: false
+        default: 'solonova-0.9.0'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout this site
+        uses: actions/checkout@v4
+        with:
+          path: site
+
+      - name: Check the overlay is present
+        run: test -f site/ps5/upstream-overlay/frontend/autoloader/app.js
+
+      - name: Fetch upstream v0.9.0
+        run: |
+          git clone --branch v0.9.0 --depth 1 https://github.com/itsPLK/ps5-webkit-autoloader.git upstream
+          cd upstream
+          git submodule update --init --recursive
+
+      - name: Apply the Solo & Nova overlay
+        run: cp -a site/ps5/upstream-overlay/. upstream/
+
+      - name: Install icon renderer and page tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends librsvg2-bin nodejs python3
+
+      - name: Run the upstream test suites
+        working-directory: upstream
+        run: make test
+
+      - name: Build installer ELF and PC host
+        working-directory: upstream
+        env:
+          BUILD_TYPE: stable
+          CUSTOM_VERSION: ${{ inputs.custom_version }}
+        run: |
+          chmod +x build_release.sh tools/download_deps.sh
+          ./build_release.sh
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p out
+          cp upstream/webkit-autoloader-installer_v*.elf out/
+          cp upstream/webkit-autoloader-host_v*.py out/
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          ls -l out
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: solo-nova-webkit-artifacts
+          path: out/*
+          if-no-files-found: error

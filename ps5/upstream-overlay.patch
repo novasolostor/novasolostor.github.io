@@ -1,0 +1,1058 @@
+diff --git a/Makefile b/Makefile
+index 890d5e2..ec2006f 100644
+--- a/Makefile
++++ b/Makefile
+@@ -36,6 +36,7 @@ REGISTRY := include/file_registry.h include/file_registry.c
+ ICONS := assets/icon0.png assets/icon.ico
+ INSTALLER_LOGO := frontend/installer-page/logo.svg
+ HOST_PAYLOAD ?= $(ELF)
++HOST_NAME ?= Solo & Nova WebKit Autoloader
+ PAYLOAD_TAG ?= $(shell git -C third_party/ps5-unified-autoloader describe --tags --always 2>/dev/null || echo v0.1.6-e7093cd)
+ AUTOLOAD_PAYLOAD_VIRTUAL ?= ps5-unified-autoloader-$(PAYLOAD_TAG).elf
+ HOST_PAYLOAD_VIRTUAL ?= $(if $(filter-out installer.elf,$(notdir $(HOST_PAYLOAD))),$(notdir $(HOST_PAYLOAD)),webkit-autoloader-installer_v$(BUILD_VERSION).elf)
+@@ -118,7 +119,7 @@ host: $(HOST_PAYLOAD) payload-deps assets/icon.ico
+ 	    --payload-bin $(HOST_PAYLOAD)
+ 	$(PYTHON) $(LOADER)/tools/build_host.py \
+ 	    --dir build/host \
+-	    --version $(BUILD_VERSION) --name "PS5 WEBKIT AUTOLOADER" --output webkit-autoloader-host.py
++	    --version $(BUILD_VERSION) --name "$(HOST_NAME)" --output webkit-autoloader-host.py
+ 
+ dev: page
+ 	$(PYTHON) -m http.server 8123 --bind 127.0.0.1 --directory build/autoloader
+diff --git a/assets/icon.svg b/assets/icon.svg
+index 664a659..144c737 100644
+--- a/assets/icon.svg
++++ b/assets/icon.svg
+@@ -1 +1,21 @@
+-<?xml version="1.0" encoding="UTF-8"?><svg id="Warstwa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1024 1024"><defs><style>.cls-1{fill:#83bcf1;}.cls-2{fill:url(#Gradient_bez_nazwy_1076-2);}.cls-3{fill:url(#Gradient_bez_nazwy_1057);}.cls-4{fill:url(#Gradient_bez_nazwy_1076);}.cls-5{fill:url(#Gradient_bez_nazwy_23);}.cls-6{fill:url(#Gradient_bez_nazwy_842);}</style><radialGradient id="Gradient_bez_nazwy_1057" cx=".47" cy="1023.63" fx=".47" fy="1023.63" r=".6" gradientTransform="translate(43.55 1024967.46) scale(1000.9 -1000.9)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#28a6f2"/><stop offset=".5" stop-color="#1865b8"/><stop offset=".9" stop-color="#3146a9"/><stop offset="1" stop-color="#081a4a"/></radialGradient><linearGradient id="Gradient_bez_nazwy_1076" x1="512" y1="336.84" x2="512" y2="122.55" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#83bcf1"/><stop offset="1" stop-color="#6c9bc7" stop-opacity=".3"/></linearGradient><linearGradient id="Gradient_bez_nazwy_1076-2" y1="901.45" y2="687.16" xlink:href="#Gradient_bez_nazwy_1076"/><linearGradient id="Gradient_bez_nazwy_842" x1="800.15" y1="223.85" x2="223.85" y2="800.15" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7df966"/><stop offset="1" stop-color="#57c2ff"/></linearGradient><linearGradient id="Gradient_bez_nazwy_23" x1="512" y1="640.32" x2="512" y2="383.68" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7df966"/><stop offset="1" stop-color="#79f062" stop-opacity=".3"/></linearGradient></defs><circle class="cls-3" cx="512" cy="512" r="500.45"/><path class="cls-1" d="M512,1024c-69.11,0-136.17-13.54-199.3-40.24-60.97-25.79-115.72-62.7-162.74-109.72-47.02-47.02-83.93-101.77-109.72-162.74C13.54,648.17,0,581.11,0,512s13.54-136.17,40.24-199.3c25.79-60.97,62.7-115.72,109.72-162.74,47.02-47.02,101.77-83.93,162.74-109.72C375.83,13.54,442.89,0,512,0s136.17,13.54,199.3,40.24c60.97,25.79,115.72,62.7,162.74,109.72,47.02,47.02,83.93,101.77,109.72,162.74,26.7,63.13,40.24,130.18,40.24,199.3s-13.54,136.17-40.24,199.3c-25.79,60.97-62.7,115.72-109.72,162.74s-101.77,83.93-162.74,109.72c-63.13,26.7-130.18,40.24-199.3,40.24ZM512,23.1c-66.01,0-130.03,12.92-190.3,38.42-58.22,24.62-110.5,59.88-155.41,104.78-44.9,44.9-80.16,97.19-104.78,155.41-25.49,60.27-38.42,124.29-38.42,190.3s12.92,130.03,38.42,190.3c24.62,58.22,59.88,110.5,104.78,155.41,44.9,44.9,97.19,80.16,155.41,104.78,60.27,25.49,124.29,38.42,190.3,38.42s130.03-12.92,190.3-38.42c58.22-24.62,110.5-59.88,155.41-104.78,44.9-44.9,80.16-97.19,104.78-155.41,25.49-60.27,38.42-124.29,38.42-190.3s-12.92-130.03-38.42-190.3c-24.62-58.22-59.88-110.5-104.78-155.41-44.9-44.9-97.19-80.16-155.41-104.78-60.27-25.49-124.29-38.42-190.3-38.42Z"/><path class="cls-4" d="M512,336.84c-110.41,0-214.32-10.24-292.58-28.82-38.58-9.16-69.03-19.92-90.49-31.97-24.67-13.85-37.18-29.45-37.18-46.35s12.51-32.5,37.18-46.35c21.46-12.05,51.91-22.81,90.49-31.97,78.26-18.59,182.17-28.82,292.58-28.82s214.32,10.24,292.58,28.82c38.58,9.16,69.03,19.92,90.49,31.97,24.67,13.85,37.18,29.45,37.18,46.35s-12.51,32.5-37.18,46.35c-21.46,12.05-51.91,22.81-90.49,31.97-78.26,18.59-182.17,28.82-292.58,28.82ZM512,141.79c-108.96,0-211.28,10.05-288.13,28.3-83.22,19.76-112.87,43.74-112.87,59.6s29.65,39.83,112.87,59.6c76.85,18.25,179.18,28.3,288.13,28.3s211.28-10.05,288.13-28.3c83.22-19.76,112.87-43.74,112.87-59.6s-29.65-39.83-112.87-59.6c-76.85-18.25-179.18-28.3-288.13-28.3Z"/><path class="cls-2" d="M512,901.45c-110.41,0-214.32-10.24-292.58-28.82-38.58-9.16-69.03-19.92-90.49-31.97-24.67-13.85-37.18-29.45-37.18-46.35s12.51-32.5,37.18-46.35c21.46-12.05,51.91-22.81,90.49-31.97,78.26-18.59,182.17-28.82,292.58-28.82s214.32,10.24,292.58,28.82c38.58,9.16,69.03,19.92,90.49,31.97,24.67,13.85,37.18,29.45,37.18,46.35s-12.51,32.5-37.18,46.35c-21.46,12.05-51.91,22.81-90.49,31.97-78.26,18.59-182.17,28.82-292.58,28.82ZM512,706.41c-108.96,0-211.28,10.05-288.13,28.3-83.22,19.76-112.87,43.75-112.87,59.6s29.65,39.83,112.87,59.6c76.85,18.25,179.18,28.3,288.13,28.3s211.28-10.05,288.13-28.3c83.22-19.76,112.87-43.75,112.87-59.6s-29.65-39.83-112.87-59.6c-76.85-18.25-179.18-28.3-288.13-28.3Z"/><path class="cls-6" d="M512,1022.08c-72.34,0-139.83-53.91-190.04-151.81-49.16-95.86-76.23-223.09-76.23-358.26s27.07-262.41,76.23-358.26C372.17,55.84,439.66,1.92,512,1.92s139.83,53.91,190.04,151.81c49.16,95.86,76.23,223.09,76.23,358.26s-27.07,262.41-76.23,358.26c-50.2,97.9-117.69,151.81-190.04,151.81ZM512,21.17c-32.35,0-63.9,12.49-93.77,37.13-29.54,24.37-56.17,59.43-79.14,104.22-47.79,93.19-74.11,217.3-74.11,349.48s26.32,256.29,74.11,349.48c22.97,44.79,49.59,79.85,79.14,104.22,29.87,24.64,61.42,37.13,93.77,37.13s63.9-12.49,93.77-37.13c29.54-24.37,56.17-59.43,79.14-104.22,47.79-93.19,74.11-217.3,74.11-349.48s-26.32-256.29-74.11-349.48c-22.97-44.79-49.59-79.85-79.14-104.22-29.87-24.64-61.42-37.13-93.77-37.13Z"/><path class="cls-5" d="M868.23,418.53c-95.27-22.47-221.78-34.85-356.23-34.85s-260.96,12.38-356.23,34.85C85.29,435.16,1.28,464.87,1.28,512s84.01,76.84,154.49,93.47c95.27,22.47,221.78,34.85,356.23,34.85s260.96-12.38,356.23-34.85c70.48-16.62,154.49-46.34,154.49-93.47s-84.01-76.84-154.49-93.47ZM512,619.79c-132.91,0-257.74-12.18-351.52-34.3-45.04-10.62-80.23-22.9-104.61-36.5-15.54-8.67-34.06-22.12-34.06-36.99s18.52-28.32,34.06-36.99c24.38-13.6,59.57-25.88,104.61-36.5,93.77-22.12,218.61-34.3,351.52-34.3s257.74,12.18,351.52,34.3c45.04,10.62,80.23,22.9,104.61,36.5,15.54,8.67,34.06,22.12,34.06,36.99s-18.52,28.32-34.06,36.99c-24.38,13.6-59.57,25.87-104.61,36.5-93.77,22.12-218.61,34.3-351.52,34.3Z"/></svg>
+\ No newline at end of file
++<?xml version="1.0" encoding="UTF-8"?>
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
++  <defs>
++    <linearGradient id="snRing" x1="120" y1="120" x2="904" y2="904" gradientUnits="userSpaceOnUse">
++      <stop offset="0" stop-color="#b6ff7a"/>
++      <stop offset="0.55" stop-color="#96eb5a"/>
++      <stop offset="1" stop-color="#2f8f14"/>
++    </linearGradient>
++    <linearGradient id="snMark" x1="512" y1="330" x2="512" y2="700" gradientUnits="userSpaceOnUse">
++      <stop offset="0" stop-color="#ffffff"/>
++      <stop offset="1" stop-color="#dff7d2"/>
++    </linearGradient>
++  </defs>
++  <circle cx="512" cy="512" r="462" fill="none" stroke="url(#snRing)" stroke-width="52"/>
++  <circle cx="512" cy="512" r="368" fill="none" stroke="#96eb5a" stroke-opacity="0.22" stroke-width="8"/>
++  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle">
++    <text x="322" y="636" font-size="300" fill="url(#snMark)">S</text>
++    <text x="512" y="616" font-size="220" fill="#96eb5a">&#38;</text>
++    <text x="706" y="636" font-size="300" fill="url(#snMark)">N</text>
++  </g>
++</svg>
+diff --git a/assets/param.json.template b/assets/param.json.template
+index 10ac770..2fa8725 100644
+--- a/assets/param.json.template
++++ b/assets/param.json.template
+@@ -5,7 +5,7 @@
+     "localizedParameters": {
+         "defaultLanguage": "en-US",
+         "en-US": {
+-            "titleName": "WebKit Autoloader v[[VERSION_PLACEHOLDER]]"
++            "titleName": "Solo & Nova WebKit v[[VERSION_PLACEHOLDER]]"
+         }
+     }
+ }
+diff --git a/frontend/autoloader/app.js b/frontend/autoloader/app.js
+index 0377120..8e326d9 100644
+--- a/frontend/autoloader/app.js
++++ b/frontend/autoloader/app.js
+@@ -1,13 +1,23 @@
+ // Presentation only: runs through the standalone builder's awaited --js hook.
+ // Keep the actual console, payloads and exploit in this document.
++//
++// Solo & Nova modified build. Changes over itsPLK/ps5-webkit-autoloader v0.9.0:
++// attempt counter with automatic retry (page reload, never a re-run of the
++// exploit inside this document), a failure panel with next steps, a no-progress
++// watchdog and a file self-check. No exploit, offset or memory code is touched.
+ (function () {
+   'use strict';
+   var output = document.getElementById('console');
+   if (!output || document.getElementById('loader')) return;
+ 
++  var MAX_ATTEMPTS = 3;
++  var RETRY_DELAY = 8;
++  var WATCHDOG_MS = 150000;
++  var CHECK_SKIP_BYTES = 262144;
++
+   function element(tag, id, parent, text) {
+     var node = document.createElement(tag);
+-    node.id = id;
++    if (id) node.id = id;
+     if (text) node.textContent = text;
+     parent.appendChild(node);
+     return node;
+@@ -23,22 +33,168 @@
+   var bar = element('div', 'progressBar', progress);
+   var label = element('div', 'progressLabel', progress);
+   var config = window.WKAL_PAGE || {};
++  var upstream = config.upstream || '0.9.0';
++  var brand = config.brand || 'Solo & Nova';
++  var versionText = config.version ? 'v' + config.version : '';
+   if (config.version) {
+-    document.title = 'WebKit Autoloader v' + config.version + ' by PLK' +
++    document.title = brand + ' WebKit Autoloader ' + versionText +
++      ' (modified build of itsPLK v' + upstream + ')' +
+       (config.buildTime ? ' (built ' + config.buildTime + ')' : '');
+   }
++
+   var footer = element('div', 'footer', document.body);
+-  element('div', 'buildInfo', footer, 'WebKit Autoloader' +
+-    (config.version ? ' v' + config.version : '') + ' by PLK' +
++  element('div', 'buildInfo', footer, brand + ' WebKit Autoloader ' + versionText +
++    ' - modified build of itsPLK ps5-webkit-autoloader v' + upstream +
+     (config.buildTime ? ' (built ' + config.buildTime + ')' : ''));
+-  var source = element('div', 'sourceInfo', footer, 'This project is free and open source: ');
++  var source = element('div', 'sourceInfo', footer, 'Upstream project (GPL-3.0): ');
+   var link = element('a', 'sourceLink', source, 'github.com/itsPLK/ps5-webkit-autoloader');
+   link.href = 'https://github.com/itsPLK/ps5-webkit-autoloader';
++  var notice = element('div', 'sourceInfo', footer, 'Licence and change list: ');
++  var noticeLink = element('a', 'noticeLink', notice, 'NOTICE.md');
++  noticeLink.href = 'https://github.com/novasolostore/novasolostore.github.io/blob/main/ps5/NOTICE.md';
+ 
+-  var percent = 0;
++  var attemptChip = document.getElementById('snAttempt');
++  var checkChip = document.getElementById('snCheck');
++  var panel = document.getElementById('snPanel');
+   var finished = false;
++  var failed = false;
+   var sent = false;
+-  function update(next, message, state) {
++  var percent = 0;
++  var lastActivity = Date.now();
++  var watchdogShown = false;
++  var retryTimer = null;
++
++  function readAttempt() {
++    var stored = 0;
++    var fromUrl = 0;
++    try { stored = parseInt(window.sessionStorage.getItem('sn_wkal_attempt') || '0', 10) || 0; } catch (error) { }
++    try {
++      var found = /[?&]attempt=(\d+)/.exec(location.search || '');
++      if (found) fromUrl = parseInt(found[1], 10) || 0;
++    } catch (error) { }
++    return Math.max(stored, fromUrl);
++  }
++
++  function writeAttempt(value) {
++    try { window.sessionStorage.setItem('sn_wkal_attempt', String(value)); } catch (error) { }
++  }
++
++  function clearAttempt() {
++    try { window.sessionStorage.removeItem('sn_wkal_attempt'); } catch (error) { }
++  }
++
++  // A stored counter at the limit means the last run gave up and the user opened
++  // the page again by hand, which is a fresh start rather than attempt 4.
++  var previous = readAttempt();
++  var attempt = previous >= MAX_ATTEMPTS ? 1 : previous + 1;
++  writeAttempt(attempt);
++
++  function paintAttempt() {
++    if (!attemptChip) return;
++    attemptChip.textContent = 'Attempt ' + attempt + ' of ' + MAX_ATTEMPTS;
++    attemptChip.className = 'chip' + (attempt > 1 ? ' chip-retry' : '');
++  }
++  paintAttempt();
++
++  function setCheck(text, state) {
++    if (!checkChip) return;
++    checkChip.textContent = text;
++    checkChip.className = 'chip' + (state ? ' chip-' + state : '');
++  }
++
++  function hidePanel() {
++    if (!panel) return;
++    panel.hidden = true;
++    panel.textContent = '';
++  }
++
++  function showPanel(title, lines, actions) {
++    if (!panel) return;
++    panel.textContent = '';
++    element('h2', 'snPanelTitle', panel, title);
++    for (var i = 0; i < lines.length; i++) element('p', null, panel, lines[i]);
++    if (actions && actions.length) {
++      var row = element('div', 'snActions', panel);
++      for (var j = 0; j < actions.length; j++) {
++        (function (action) {
++          var button = element('button', null, row, action.label);
++          button.type = 'button';
++          button.className = 'snBtn' + (action.primary ? ' primary' : '');
++          button.onclick = action.onclick;
++        }(actions[j]));
++      }
++    }
++    panel.hidden = false;
++  }
++
++  function retryNow() {
++    if (retryTimer) { clearInterval(retryTimer); retryTimer = null; }
++    hidePanel();
++    // A reload starts a clean document, which is the only retry that cannot
++    // leave half-initialised exploit state behind. The attempt counter survives
++    // the reload in sessionStorage.
++    location.reload();
++  }
++
++  function startOver() {
++    clearAttempt();
++    if (retryTimer) { clearInterval(retryTimer); retryTimer = null; }
++    hidePanel();
++    location.reload();
++  }
++
++  function stopRetry(reason) {
++    if (retryTimer) { clearInterval(retryTimer); retryTimer = null; }
++    showPanel('Autoloader stopped after ' + attempt + ' attempts', [
++      'Last problem: ' + reason + '.',
++      'Nothing on the console was changed by a failed attempt, so it is safe to try again.',
++      '1. Close the browser and open the autoloader again from the homescreen.',
++      '2. If you use a USB drive, check ps5_autoloader/autoload.txt - file names are case sensitive and must match exactly.',
++      '3. If it keeps failing, run the installer once more from the PC setup page, then reboot the console.'
++    ], [
++      { label: 'Try again from attempt 1', primary: true, onclick: startOver },
++      { label: 'Reload now', onclick: retryNow }
++    ]);
++  }
++
++  function beginRetry(reason) {
++    if (attempt >= MAX_ATTEMPTS) {
++      stopRetry(reason);
++      return;
++    }
++    var left = RETRY_DELAY;
++    function paint() {
++      showPanel('Attempt ' + attempt + ' of ' + MAX_ATTEMPTS + ' did not finish', [
++        'Problem: ' + reason + '.',
++        'Retrying automatically in ' + left + ' second' + (left === 1 ? '' : 's') + '.',
++        'After ' + MAX_ATTEMPTS + ' failed attempts the page stops and shows what to do next.'
++      ], [
++        { label: 'Retry now', primary: true, onclick: retryNow },
++        { label: 'Stop retrying', onclick: function () { stopRetry(reason); } }
++      ]);
++    }
++    paint();
++    retryTimer = setInterval(function () {
++      left -= 1;
++      if (left <= 0) {
++        clearInterval(retryTimer);
++        retryTimer = null;
++        retryNow();
++        return;
++      }
++      paint();
++    }, 1000);
++  }
++
++  function fail(reason) {
++    if (failed) return;
++    failed = true;
++    finished = true;
++    update(percent, 'Autoload failed: ' + reason, 'error');
++    beginRetry(reason);
++  }
++
++  function percentUpdate(next, message, state) {
+     percent = Math.max(percent, next);
+     bar.style.width = percent + '%';
+     label.textContent = message;
+@@ -46,24 +202,36 @@
+     progress.setAttribute('aria-valuetext', message);
+     progress.setAttribute('data-state', state || 'running');
+   }
++  var update = percentUpdate;
++
+   update(0, 'Starting WebKit exploit...');
+ 
+   function readLine(line) {
++    lastActivity = Date.now();
+     var text = line.textContent || '';
+     var error = /(?:^|\s)log-(?:error|minus)(?:\s|$)/.test(line.className);
+     var summary = /queue finished: \d+\/\d+ completed, (\d+) failed/.exec(text);
+     if (summary) {
+       finished = true;
+-      if (Number(summary[1]) !== 0) update(percent, 'Autoload failed. See the log above.', 'error');
+-      else update(100, sent ? 'Autoload finished.' : 'Payloads finished.', 'done');
++      if (Number(summary[1]) !== 0) {
++        fail('payload queue finished with ' + summary[1] + ' failed');
++      } else {
++        clearAttempt();
++        update(100, sent ? 'Autoload finished.' : 'Payloads finished.', 'done');
++      }
+       return;
+     }
+     if (/queue stopped:/.test(text)) {
+       finished = true;
+-      if (error) update(percent, 'Stopped. See the log above.', 'error');
+-      else if (/ELF loader is already accepting connections/.test(text))
++      if (error) {
++        fail('the payload queue stopped on an error');
++      } else if (/ELF loader is already accepting connections/.test(text)) {
++        clearAttempt();
+         update(100, 'ELF loader already running. Nothing to do.', 'done');
+-      else update(percent, 'Stopped. See the log above.', 'stopped');
++      } else {
++        clearAttempt();
++        update(percent, 'Stopped. See the log above.', 'stopped');
++      }
+       return;
+     }
+     if (error) {
+@@ -88,6 +256,77 @@
+     }
+   }
+ 
++  // Self-check: confirm the files this page needs are present and the size the
++  // build recorded. Large payload binaries are skipped here (they are checked by
++  // the installer) so the check cannot compete with the exploit for memory.
++  function selfCheck() {
++    var manifestUrl = './integrity.json';
++    fetch(manifestUrl, { cache: 'no-store' })
++      .then(function (response) {
++        if (!response.ok) throw new Error('manifest ' + response.status);
++        return response.json();
++      })
++      .then(function (manifest) {
++        var files = manifest && manifest.files ? manifest.files : {};
++        var names = Object.keys(files).filter(function (name) {
++          return files[name] && files[name].size <= CHECK_SKIP_BYTES && name !== 'integrity.json';
++        });
++        var bad = [];
++        var done = 0;
++        function next(index) {
++          if (index >= names.length) {
++            if (bad.length) {
++              setCheck(bad.length + ' file' + (bad.length === 1 ? '' : 's') + ' bad', 'bad');
++              for (var i = 0; i < bad.length; i++) {
++                var line = element('div', 'snCheckLine', output, 'Self-check: ' + bad[i] + ' is missing or the wrong size. Re-install the page.');
++                line.className = 'log-line log-error';
++              }
++              if (!failed && !finished) {
++                update(percent, 'File check failed. Re-install the page.', 'error');
++              }
++            } else {
++              setCheck('Files ' + names.length + '/' + names.length + ' OK', 'ok');
++            }
++            return;
++          }
++          done += 1;
++          fetch('./' + names[index], { cache: 'no-store' })
++            .then(function (response) {
++              if (!response.ok) {
++                bad.push(names[index]);
++                return null;
++              }
++              return response.arrayBuffer();
++            })
++            .then(function (buffer) {
++              if (buffer && files[names[index]].size && buffer.byteLength !== files[names[index]].size) bad.push(names[index]);
++            })
++            .catch(function () { bad.push(names[index]); })
++            .then(function () { next(index + 1); });
++        }
++        next(0);
++      })
++      .catch(function () {
++        // ELF builds carry the native file registry instead of integrity.json.
++        setCheck('File check unavailable', 'wait');
++      });
++  }
++
++  // No-progress watchdog: informs, never reloads on its own.
++  setInterval(function () {
++    if (finished || failed || watchdogShown) return;
++    if (Date.now() - lastActivity < WATCHDOG_MS) return;
++    watchdogShown = true;
++    showPanel('No new output for a while', [
++      'The exploit has not printed anything new for over two minutes.',
++      'Some consoles are slow at this step, so waiting is safe.',
++      'If you want to start over, the attempt counter stays at ' + attempt + ' of ' + MAX_ATTEMPTS + '.'
++    ], [
++      { label: 'Keep waiting', primary: true, onclick: function () { hidePanel(); } },
++      { label: 'Retry now', onclick: retryNow }
++    ]);
++  }, 5000);
++
+   // Observe the native log instead of replacing writeLog or the module APIs.
+   // Process only changed lines, including in-place stage updates.
+   var observer = new MutationObserver(function (records) {
+@@ -107,4 +346,6 @@
+     wrapper.scrollTop = wrapper.scrollHeight;
+   });
+   observer.observe(output, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
++
++  selfCheck();
+ }());
+diff --git a/frontend/autoloader/index.html b/frontend/autoloader/index.html
+index 6526342..c13a1f2 100644
+--- a/frontend/autoloader/index.html
++++ b/frontend/autoloader/index.html
+@@ -4,15 +4,24 @@
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+-  <title>WebKit Autoloader v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])</title>
++  <title>Solo &amp; Nova WebKit Autoloader v[[VERSION_PLACEHOLDER]] (modified build of itsPLK v0.9.0)</title>
++  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2305070a'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%2396eb5a' stroke-width='5'/%3E%3Ctext x='32' y='42' font-family='Arial' font-size='24' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3ESN%3C/text%3E%3C/svg%3E">
+   <link rel="stylesheet" href="./style.css">
+ </head>
+ <body>
+-  <div id="console"></div>
++  <div id="snHeader">
++    <div id="snBrand">SOLO <span class="amp">&amp;</span> NOVA</div>
++    <div id="snMeta">
++      <span id="snAttempt" class="chip">Attempt 1 of 3</span>
++      <span id="snCheck" class="chip chip-wait">Checking files</span>
++      <span id="hud-fw" class="chip">FW --</span>
++    </div>
++  </div>
+   <div id="hud">
+     <div id="hud-addr" style="display: none;"></div>
+-    <div id="hud-fw">FW --</div>
+   </div>
++  <div id="snPanel" role="dialog" aria-live="polite" hidden></div>
++  <div id="console"></div>
+ 
+   <script src="./src/wobkot_bootstrap.js"></script>
+   <script src="./vendor/wobkot/src/misc.js"></script>
+@@ -20,12 +29,17 @@
+   <script src="./vendor/wobkot/src/userland.js"></script>
+   <script src="./src/wobkot_adapter.js"></script>
+   <script>
+-    window.WKAL_PAGE = { version: "[[VERSION_PLACEHOLDER]]", buildTime: "[[BUILD_TIME_PLACEHOLDER]]" };
++    window.WKAL_PAGE = {
++      version: "[[VERSION_PLACEHOLDER]]",
++      buildTime: "[[BUILD_TIME_PLACEHOLDER]]",
++      upstream: "0.9.0",
++      brand: "Solo & Nova"
++    };
+     window.LOADER_CONFIG = {
+       ELFLDR_ELF: "shared/[[ELFLDR_FILENAME]]"
+     };
+     window.STANDALONE = {
+-      title: "WebKit Autoloader v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])",
++      title: "Solo & Nova WebKit Autoloader v[[VERSION_PLACEHOLDER]] (modified build of itsPLK v0.9.0)",
+       modular: true,
+       payloads: [
+         { name: "autoloader.js", url: "payloads/autoloader.js", args: ["[[PAYLOAD_ELF_FILENAME]]"] }
+diff --git a/frontend/autoloader/style.css b/frontend/autoloader/style.css
+index 4939a3e..62ffa5f 100644
+--- a/frontend/autoloader/style.css
++++ b/frontend/autoloader/style.css
+@@ -231,3 +231,159 @@ body {
+   font-weight: 600;
+   letter-spacing: 0.3px;
+ }
++
++/* ---------------------------------------------------------------
++   Solo & Nova modified build: brand header, status chips, failure
++   panel. Colours follow the store palette (green #96eb5a on near
++   black). Layout of the original log panel is unchanged.
++   --------------------------------------------------------------- */
++body {
++  background: #05070a;
++  background: -webkit-linear-gradient(180deg, #05070a 0%, #0a0f0c 100%);
++}
++
++#snHeader {
++  position: fixed;
++  top: 0;
++  left: 0;
++  width: 100%;
++  padding: 0.6rem 1.25rem;
++  display: -webkit-box;
++  display: -webkit-flex;
++  display: flex;
++  -webkit-box-align: center;
++  -webkit-align-items: center;
++  align-items: center;
++  -webkit-box-pack: justify;
++  -webkit-justify-content: space-between;
++  justify-content: space-between;
++  background: rgba(5, 7, 10, 0.92);
++  border-bottom: 1px solid #1d2a1f;
++  z-index: 30;
++}
++
++#snBrand {
++  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
++  font-weight: 700;
++  letter-spacing: 0.16em;
++  font-size: 0.95rem;
++  color: #ffffff;
++}
++
++#snBrand .amp { color: #96eb5a; }
++
++#snMeta {
++  display: -webkit-box;
++  display: -webkit-flex;
++  display: flex;
++  -webkit-box-align: center;
++  -webkit-align-items: center;
++  align-items: center;
++  gap: 0.5rem;
++}
++
++.chip {
++  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
++  font-size: 0.72rem;
++  letter-spacing: 0.06em;
++  text-transform: uppercase;
++  padding: 0.28rem 0.6rem;
++  border-radius: 999px;
++  border: 1px solid #263528;
++  color: #c8d6c9;
++  background: #0d1410;
++  white-space: nowrap;
++}
++
++.chip-retry { border-color: #8a6d1f; color: #ffc247; }
++.chip-ok { border-color: #3f7a34; color: #96eb5a; }
++.chip-bad { border-color: #7f2b2b; color: #ff8a80; }
++.chip-wait { color: #7d8b7e; }
++
++#loader { padding-top: 3.25rem; padding-bottom: 4.75rem; }
++
++#progressBar {
++  background: #2f8f14;
++  background: -webkit-linear-gradient(90deg, #2f8f14 0%, #96eb5a 100%);
++}
++#progressContainer[data-state="error"] #progressBar {
++  background: #b91c1c;
++  background: -webkit-linear-gradient(90deg, #7f1d1d 0%, #ef4444 100%);
++}
++#progressContainer[data-state="done"] #progressBar {
++  background: #15803d;
++  background: -webkit-linear-gradient(90deg, #15803d 0%, #96eb5a 100%);
++}
++
++#snPanel {
++  position: fixed;
++  left: 50%;
++  top: 50%;
++  width: 90%;
++  max-width: 44rem;
++  max-height: 80%;
++  overflow-y: auto;
++  -webkit-transform: translate(-50%, -50%);
++  transform: translate(-50%, -50%);
++  background: #0b120d;
++  border: 1px solid #2f7a2a;
++  border-radius: 12px;
++  padding: 1.5rem 1.75rem;
++  z-index: 40;
++  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
++  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
++}
++
++#snPanel[hidden] { display: none !important; }
++
++#snPanel h2 {
++  font-size: 1.35rem;
++  font-weight: 600;
++  color: #ffffff;
++  margin-bottom: 0.75rem;
++}
++
++#snPanel p {
++  font-size: 1.02rem;
++  line-height: 1.55;
++  color: #b9c7ba;
++  margin-bottom: 0.55rem;
++}
++
++#snActions {
++  display: -webkit-box;
++  display: -webkit-flex;
++  display: flex;
++  gap: 0.75rem;
++  margin-top: 1.1rem;
++  -webkit-flex-wrap: wrap;
++  flex-wrap: wrap;
++}
++
++.snBtn {
++  font-family: inherit;
++  font-size: 1rem;
++  font-weight: 600;
++  padding: 0.6rem 1.1rem;
++  border-radius: 8px;
++  border: 1px solid #33452f;
++  background: #141d15;
++  color: #dbe7dc;
++  cursor: pointer;
++}
++
++.snBtn.primary {
++  background: #2f8f14;
++  background: -webkit-linear-gradient(180deg, #2f8f14 0%, #17520a 100%);
++  border-color: #96eb5a;
++  color: #ffffff;
++}
++
++@media (max-width: 600px) {
++  #snHeader { padding: 0.5rem 0.75rem; }
++  #snBrand { font-size: 0.8rem; letter-spacing: 0.1em; }
++  .chip { font-size: 0.62rem; padding: 0.22rem 0.45rem; }
++  #snPanel { padding: 1.1rem; }
++  #snPanel h2 { font-size: 1.1rem; }
++  #snPanel p { font-size: 0.9rem; }
++}
+diff --git a/frontend/installer-page/index.html b/frontend/installer-page/index.html
+index 8d468e6..693ca9b 100644
+--- a/frontend/installer-page/index.html
++++ b/frontend/installer-page/index.html
+@@ -4,7 +4,8 @@
+ <head>
+   <meta charset="utf-8" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-  <title>WebKit Autoloader Installer v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])</title>
++  <link rel="icon" href="/logo.svg" type="image/svg+xml" />
++  <title>Solo &amp; Nova WebKit Autoloader Installer v[[VERSION_PLACEHOLDER]] (modified build of itsPLK v0.9.0)</title>
+   <style>
+     * {
+       margin: 0;
+@@ -77,7 +78,7 @@
+     #status {
+       font-size: 1.5rem;
+       font-weight: 500;
+-      color: #38bdf8;
++      color: #96eb5a;
+       margin-bottom: 0.5rem;
+     }
+ 
+@@ -99,8 +100,8 @@
+       left: 0;
+       height: 100%;
+       width: 100%;
+-      background: #38bdf8;
+-      background: -webkit-linear-gradient(90deg, #2563eb 0%, #38bdf8 100%);
++      background: #2f8f14;
++      background: -webkit-linear-gradient(90deg, #2f8f14 0%, #96eb5a 100%);
+       -webkit-transform: scaleX(0);
+       transform: scaleX(0);
+       -webkit-transform-origin: left center;
+@@ -219,8 +220,8 @@
+     }
+ 
+     #cacheCorruptOverlay .btn.primary {
+-      background: #2563eb;
+-      background: -webkit-linear-gradient(90deg, #2563eb 0%, #38bdf8 100%);
++      background: #2f8f14;
++      background: -webkit-linear-gradient(90deg, #2f8f14 0%, #96eb5a 100%);
+       color: #fff;
+     }
+ 
+@@ -239,7 +240,15 @@
+ 
+     #detail { white-space: pre-line; }
+ 
+-    #status.success { color: #22c55e; }
++    #checkLine {
++      font-size: 1rem;
++      color: #96eb5a;
++      margin-top: 0.75rem;
++    }
++    #checkLine[hidden] { display: none !important; }
++    #checkLine.bad { color: #ff8a80; }
++
++    #status.success { color: #96eb5a; }
+     #status.error { color: #ef4444; }
+     #progress.success #progressBar {
+       background: #22c55e;
+@@ -281,10 +290,11 @@
+ 
+ <body>
+   <main>
+-    <img class="logo" src="/logo.svg" alt="WebKit Autoloader" />
+-    <h1>WebKit Autoloader Installer</h1>
++    <img class="logo" src="/logo.svg" alt="Solo &amp; Nova WebKit Autoloader" />
++    <h1>Solo &amp; Nova WebKit Autoloader</h1>
+     <p id="status">Caching content...</p>
+     <p id="detail">Please wait a moment. Do not close this page yet!</p>
++    <p id="checkLine" hidden></p>
+ 
+     <div id="progress" role="progressbar" aria-label="Cache download" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+       <div id="progressBar"></div>
+@@ -294,7 +304,7 @@
+ 
+   </main>
+ 
+-  <footer id="footer">WebKit Autoloader Installer v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])<br />This project is free and open source: github.com/itsPLK/ps5-webkit-autoloader</footer>
++  <footer id="footer">Solo &amp; Nova WebKit Autoloader Installer v[[VERSION_PLACEHOLDER]] (built [[BUILD_TIME_PLACEHOLDER]])<br />Modified build of itsPLK ps5-webkit-autoloader v0.9.0 (GPL-3.0). Changes are listed in NOTICE.md.<br />This project is free and open source: github.com/itsPLK/ps5-webkit-autoloader</footer>
+ 
+   <div id="cacheCorruptOverlay" role="dialog" aria-modal="true" aria-labelledby="repairTitle" aria-describedby="repairMessage" hidden>
+     <div class="card">
+@@ -397,18 +407,86 @@
+     if (!repair.hidden) repair.focus();
+   }
+ 
++  var checkLine = document.getElementById('checkLine');
++
++  function showCheck(message, bad) {
++    checkLine.hidden = false;
++    checkLine.textContent = message;
++    checkLine.className = bad ? 'bad' : '';
++  }
++
++  // Self-check: read the build's file list and confirm every cached file is
++  // present with the size the build recorded. Runs after the cache is ready and
++  // before the homescreen shortcut is created, so a half-written cache is caught
++  // here instead of on the next launch.
++  function verifyInstalledFiles() {
++    var base = '/app/' + version + '/';
++    return fetch(base + 'integrity.json', { cache: 'no-store' })
++      .then(function (response) {
++        if (!response.ok) throw new Error('File list unavailable (' + response.status + ')');
++        return response.json();
++      })
++      .then(function (manifest) {
++        var files = manifest && manifest.files ? manifest.files : {};
++        var names = Object.keys(files).sort();
++        if (!names.length) throw new Error('File list is empty');
++        var bad = [];
++        var index = 0;
++        function step() {
++          if (index >= names.length) {
++            if (bad.length) {
++              showCheck('File check failed: ' + bad.length + ' of ' + names.length + ' files are missing or truncated.', true);
++              throw new Error('Installed files failed the check: ' + bad.slice(0, 3).join(', ') +
++                (bad.length > 3 ? ' and ' + (bad.length - 3) + ' more' : ''));
++            }
++            showCheck('File check passed: ' + names.length + ' of ' + names.length + ' files present with the expected size.', false);
++            appendLog('[Self-check] ' + names.length + ' files verified.\n');
++            return;
++          }
++          var name = names[index];
++          index += 1;
++          showCheck('Verifying installed files ' + index + ' of ' + names.length + '...', false);
++          return fetch(base + name, { cache: 'no-store' })
++            .then(function (response) {
++              if (!response.ok) { bad.push(name); return null; }
++              return response.arrayBuffer();
++            })
++            .then(function (buffer) {
++              if (buffer && files[name].size && buffer.byteLength !== files[name].size) bad.push(name);
++            })
++            .catch(function () { bad.push(name); })
++            .then(step);
++        }
++        return step();
++      })
++      .catch(function (error) {
++        // An ELF built without the generated file list still installs; the native
++        // registry remains the authority in that build.
++        if (/File list unavailable|File list is empty/.test(error.message)) {
++          showCheck('File check skipped: this build carries no file list.', false);
++          return null;
++        }
++        throw error;
++      });
++  }
++
+   function install() {
+     if (failed || cacheReady || installing) return;
+     cacheReady = true;
+     installing = true;
+     setProgress(100);
+-    status.textContent = 'Installing homescreen shortcut...';
++    status.textContent = 'Verifying installed files...';
+     detail.textContent = 'The offline cache is ready. Keep this page open.';
+     // Check the active cache before creating its homescreen shortcut.
+     fetch('/app/' + version + '/__complete__')
+       .then(function (response) { return response.text(); })
+       .then(function (marker) {
+         if (marker.trim() !== version) throw new Error('Cache incomplete. Run the installer again.');
++        return verifyInstalledFiles();
++      })
++      .then(function () {
++        status.textContent = 'Installing homescreen shortcut...';
++        detail.textContent = 'All files verified. Keep this page open.';
+         return fetch('/install');
+       })
+       .then(function (response) {
+@@ -421,7 +499,7 @@
+         status.textContent = 'Installed successfully';
+         status.className = 'success';
+         progress.className = 'success';
+-        detail.textContent = 'Reboot, then open WebKit Autoloader from the homescreen. You can close this page.';
++        detail.textContent = 'Reboot, then open Solo & Nova WebKit Autoloader from the homescreen. You can close this page.';
+       })
+       .catch(function (error) { fail(error.message); });
+   }
+@@ -446,7 +524,7 @@
+   if (unsupported) {
+     status.textContent = 'Unsupported firmware ' + match[1];
+     status.className = 'error';
+-    detail.textContent = 'Supported: 3.00–13.60 via Wobkot Relapse.';
++    detail.textContent = 'Supported: 3.00-13.60 via Wobkot Relapse. Nothing was installed.';
+     progress.hidden = true;
+     percent.hidden = true;
+     fetch('/exit').catch(function () { });
+diff --git a/frontend/pointer/index.html b/frontend/pointer/index.html
+index d56588f..3e64bd4 100644
+--- a/frontend/pointer/index.html
++++ b/frontend/pointer/index.html
+@@ -1,13 +1,16 @@
+ <!doctype html>
+ <html lang="en">
+ <meta charset="utf-8">
+-<title>WebKit Autoloader v[[VERSION_PLACEHOLDER]] by PLK (built [[BUILD_TIME_PLACEHOLDER]])</title>
+-<body style="background:#111;color:#eee;font:24px sans-serif;margin:10%">
++<title>Solo &amp; Nova WebKit Autoloader v[[VERSION_PLACEHOLDER]] (modified build of itsPLK v0.9.0)</title>
++<body style="background:#05070a;color:#e8efe9;font:24px 'Segoe UI',Arial,sans-serif;margin:10%">
+ <p id="status">Loading...</p>
++<p id="hint" style="font-size:16px;color:#8fa08f"></p>
+ <script>
+ (function () {
+   var version = '[[VERSION_PLACEHOLDER]]';
+   var base = '/app/[[APP_DIR_PLACEHOLDER]]/';
++  var status = document.getElementById('status');
++  var hint = document.getElementById('hint');
+ 
+   var match = /PlayStation 5\/(\d+\.\d+)/.exec(navigator.userAgent);
+   var params = typeof location !== 'undefined' && location.search ? new URLSearchParams(location.search) : null;
+@@ -18,7 +21,8 @@
+   var fw = match ? parseFloat(match[1]) : 0;
+ 
+   if (match && (fw < 3.00 || fw > 13.60)) {
+-    document.getElementById('status').textContent = 'Unsupported firmware ' + match[1] + '.';
++    status.textContent = 'Unsupported firmware ' + match[1] + '.';
++    hint.textContent = 'This build covers 3.00 to 13.60. Nothing was changed on your console.';
+     return;
+   }
+ 
+@@ -26,11 +30,11 @@
+     if (marker.trim() !== version) throw new Error('Cache incomplete');
+     var target = base + 'index.html';
+     if (fwArg) target += '?fw=' + encodeURIComponent(fwArg);
++    status.textContent = 'Starting...';
+     location.replace(target);
+   }).catch(function () {
+-    document.getElementById('status').textContent = 'Cache incomplete. Run the installer again.';
++    status.textContent = 'The offline cache is incomplete.';
++    hint.textContent = 'Run the installer once more from the PC setup page, then reboot and open the app again.';
+   });
+ })();
+ </script>
+-</body>
+-</html>
+diff --git a/include/installer_config.h b/include/installer_config.h
+index f9034ef..337f1db 100644
+--- a/include/installer_config.h
++++ b/include/installer_config.h
+@@ -3,7 +3,7 @@
+ #include "wkali.h"
+ 
+ /* Settings consumed by remote-loader's shared native installer helpers. */
+-#define INSTALLER_APP_NAME "WebKit Autoloader"
++#define INSTALLER_APP_NAME "Solo & Nova WebKit"
+ #define INSTALLER_TITLE_ID WKAL_TITLE_ID
+ #define INSTALLER_LOG_PREFIX "[WKALI]"
+ #define INSTALLER_PARAM_JSON "assets/param.json"
+diff --git a/include/wkali.h b/include/wkali.h
+index bf02925..27a10d9 100644
+--- a/include/wkali.h
++++ b/include/wkali.h
+@@ -2,8 +2,12 @@
+ 
+ /* Base version of the WebKit Autoloader (WKAL) content.
+  * Bump this when the autoloader frontend changes — it triggers the app-cache
+- * update and also marks the matching WKALI installer build. */
+-#define WKAL_VERSION "0.9.0"
++ * update and also marks the matching WKALI installer build.
++ *
++ * Solo & Nova modified build: version 1.0.0 is this fork's own release line,
++ * built from itsPLK/ps5-webkit-autoloader v0.9.0. Keep the upstream version in
++ * the page title, the NOTICE and the changelog so the base stays visible. */
++#define WKAL_VERSION "1.0.0"
+ 
+ /* Full build version (stable: <base>, dev: <base>-dev-<hash|timestamp>),
+  * generated by tools/gen_version.py — see include/wkali_version.h */
+diff --git a/src/main.c b/src/main.c
+index 0a95114..33459db 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -89,7 +89,7 @@ int main(void) {
+         sleep(1);
+     }
+ 
+-    installer_log("[WKALI] WebKit Autoloader Installer v%s by PLK (built %s) starting on port %d...\n",
++    installer_log("[WKALI] Solo & Nova WebKit Autoloader Installer v%s (modified build of itsPLK v0.9.0) (built %s) starting on port %d...\n",
+                    WKAL_FULL_VERSION, WKAL_BUILD_TIME, WKALI_PORT);
+ 
+     /* Initialize PS5 System Services */
+diff --git a/tools/build_modular_page.py b/tools/build_modular_page.py
+index 3efba71..4bc082b 100644
+--- a/tools/build_modular_page.py
++++ b/tools/build_modular_page.py
+@@ -14,6 +14,8 @@ served normally via HTTP or cached individually via AppCache:
+ """
+ 
+ import argparse
++import hashlib
++import json
+ import os
+ import shutil
+ import sys
+@@ -143,10 +145,31 @@ def main():
+     with open(os.path.join(output_dir, "index.html"), "w", encoding="utf-8") as f:
+         f.write(html)
+ 
++    # 7. Self-check list: every staged file with the size and digest the build
++    # produced. The page and the installer verify against it after installation.
++    files = {}
++    for root, dirs, names in os.walk(output_dir):
++        dirs.sort()
++        for name in sorted(names):
++            if name == "integrity.json":
++                continue
++            path = os.path.join(root, name)
++            relative = os.path.relpath(path, output_dir).replace(os.sep, "/")
++            digest = hashlib.sha256()
++            with open(path, "rb") as handle:
++                for chunk in iter(lambda: handle.read(1 << 20), b""):
++                    digest.update(chunk)
++            files[relative] = {"size": os.path.getsize(path), "sha256": digest.hexdigest()}
++    with open(os.path.join(output_dir, "integrity.json"), "w", encoding="utf-8") as handle:
++        json.dump({"version": version, "generated": build_time, "files": files},
++                  handle, indent=1, sort_keys=True)
++        handle.write("\n")
++
+     print(f"Staged modular autoloader into {output_dir}")
+     print(f"  entry:       index.html ({len(html)} bytes)")
+     print(f"  elfldr:      shared/{args.elfldr_name}")
+     print(f"  payload ELF: {args.payload_name}")
++    print(f"  self-check:  integrity.json ({len(files)} files)")
+     return 0
+ 
+ 
+diff --git a/tools/test_installer.js b/tools/test_installer.js
+index 8cda046..3f7ab7f 100644
+--- a/tools/test_installer.js
++++ b/tools/test_installer.js
+@@ -13,7 +13,7 @@ function setup(file, options = {}) {
+     .replaceAll('[[VERSION_PLACEHOLDER]]', 'test-version')
+     .replaceAll('[[APP_DIR_PLACEHOLDER]]', 'test-version');
+   const nodes = Object.fromEntries(['status', 'repair', 'progress', 'percent', 'detail', 'progressBar', 'logContainer',
+-    'cacheCorruptOverlay', 'cancelRepair', 'repairMessage']
++    'cacheCorruptOverlay', 'cancelRepair', 'repairMessage', 'checkLine', 'hint']
+     .map(key => [key, { hidden: true, className: '', textContent: '', style: {}, focus() {},
+       setAttribute(key, value) { this[key] = String(value); },
+       removeAttribute(key) { delete this[key]; } }]));
+@@ -54,6 +54,17 @@ function setup(file, options = {}) {
+     fetch: async path => {
+       requests.push(path);
+       if (path.endsWith('__complete__')) return { text: async () => options.incomplete ? 'wrong' : 'test-version' };
++      if (path.endsWith('integrity.json')) {
++        if (options.noManifest) return { ok: false, status: 404 };
++        return { ok: true, json: async () => ({ files: options.manifest || { 'index.html': { size: 4 }, 'app.js': { size: 4 } } }) };
++      }
++      if (path.startsWith('/app/test-version/')) {
++        const name = path.slice('/app/test-version/'.length);
++        if (options.truncated && options.truncated.includes(name)) {
++          return { ok: true, arrayBuffer: async () => new ArrayBuffer(1) };
++        }
++        return { ok: true, arrayBuffer: async () => new ArrayBuffer(4) };
++      }
+       return { ok: !options.requestFails };
+     },
+     applicationCache: options.noCache ? undefined : {
+@@ -82,6 +93,10 @@ function setup(file, options = {}) {
+ 
+ const flush = () => new Promise(resolve => setImmediate(resolve));
+ 
++// The installer verifies the staged file list before it creates the shortcut.
++const verifiedThenInstall = files => ['/app/test-version/__complete__', '/app/test-version/integrity.json',
++  ...files.map(name => '/app/test-version/' + name), '/install'];
++
+ const runInstaller = options => setup('frontend/installer-page/index.html',
+   { fw: '11.00', ...options });
+ 
+@@ -93,8 +108,8 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
+       test.listeners[event]();
+       test.listeners[event]();
+       await flush();
+-      assert.deepEqual(test.requests, ['/app/test-version/__complete__', '/install'],
+-        event + ' at status ' + status + ': should install');
++      assert.deepEqual(test.requests, verifiedThenInstall(['app.js', 'index.html']),
++        event + ' at status ' + status + ': should verify the files then install');
+       assert.equal(test.swaps(), event === 'updateready' && status === 4 ? 1 : 0,
+         event + ' at status ' + status + ': unexpected number of swaps');
+       assert.match(test.nodes.status.textContent, /Installed/);
+@@ -137,6 +152,21 @@ const runInstaller = options => setup('frontend/installer-page/index.html',
+   assert.equal(Object.keys(desktopUnsupported.listeners).length, 0);
+   assert(desktopUnsupported.requests.includes('/exit'));
+ 
++  // 3b. A file that is present but the wrong size blocks the install and says so.
++  for (const options of [{ truncated: ['app.js'] }, { noManifest: true }]) {
++    const check = runInstaller(options);
++    check.listeners.cached();
++    await flush();
++    if (options.noManifest) {
++      assert(check.requests.includes('/install'), 'a build without a file list still installs');
++      assert.match(check.nodes.checkLine.textContent, /skipped/);
++    } else {
++      assert(!check.requests.includes('/install'), 'a truncated file must block the install');
++      assert.match(check.nodes.status.textContent, /failed the check: app\.js/);
++      assert.match(check.nodes.checkLine.textContent, /1 of 2 files are missing or truncated/);
++    }
++  }
++
+   // 4. Failed install reports error and offers repair.
+   const failed = runInstaller({ requestFails: true });
+   failed.listeners.cached();
+diff --git a/tools/test_selection_flow.js b/tools/test_selection_flow.js
+index 281ffcd..07ca431 100644
+--- a/tools/test_selection_flow.js
++++ b/tools/test_selection_flow.js
+@@ -20,7 +20,7 @@ function loadPage(options) {
+   const code = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+     .replaceAll('[[VERSION_PLACEHOLDER]]', 'test-version');
+   const nodes = Object.fromEntries(['status', 'repair', 'progress', 'percent', 'detail', 'progressBar', 'logContainer',
+-    'cacheCorruptOverlay', 'cancelRepair', 'repairMessage']
++    'cacheCorruptOverlay', 'cancelRepair', 'repairMessage', 'checkLine']
+     .map(key => [key, { hidden: true, className: '', textContent: '', style: {}, focus() {},
+       setAttribute(key, value) { this[key] = String(value); },
+       removeAttribute(key) { delete this[key]; } }]));
+@@ -56,6 +56,10 @@ function loadPage(options) {
+     fetch: async (path) => {
+       requests.push(path);
+       if (path.endsWith('__complete__')) return { text: async () => options.incomplete ? 'wrong' : 'test-version' };
++      if (path.endsWith('integrity.json')) {
++        return { ok: true, json: async () => ({ files: { 'index.html': { size: 4 }, 'app.js': { size: 4 } } }) };
++      }
++      if (path.startsWith('/app/test-version/')) return { ok: true, arrayBuffer: async () => new ArrayBuffer(4) };
+       return { ok: !options.requestFails };
+     },
+     applicationCache: options.noCache ? undefined : {
+@@ -80,7 +84,7 @@ function loadPointer(options) {
+   const code = html.match(/<script>([\s\S]*?)<\/script>/)[1]
+     .replaceAll('[[VERSION_PLACEHOLDER]]', 'test-version')
+     .replaceAll('[[APP_DIR_PLACEHOLDER]]', 'test-version');
+-  const nodes = { status: { textContent: '' } };
++  const nodes = { status: { textContent: '' }, hint: { textContent: '' } };
+   const saved = new Map(Object.entries(options.seed || {}));
+   let target;
+   const sandbox = {
+@@ -136,8 +140,9 @@ function testSelectExploit() {
+     const page = loadPage({ fw: '11.00' });
+     page.listeners[event]();
+     await flush();
+-    assert.deepEqual(page.requests, ['/app/test-version/__complete__', '/install'],
+-      event + ': should install once the cache completes');
++    assert.deepEqual(page.requests, ['/app/test-version/__complete__', '/app/test-version/integrity.json',
++      '/app/test-version/app.js', '/app/test-version/index.html', '/install'],
++      event + ': should verify the staged files then install once the cache completes');
+     assert.match(page.nodes.status.textContent, /Installed/);
+   }
+ 

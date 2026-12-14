@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="snRing" x1="120" y1="120" x2="904" y2="904" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b6ff7a"/>
+      <stop offset="0.55" stop-color="#96eb5a"/>
+      <stop offset="1" stop-color="#2f8f14"/>
+    </linearGradient>
+    <linearGradient id="snMark" x1="512" y1="330" x2="512" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dff7d2"/>
+    </linearGradient>
+  </defs>
+  <circle cx="512" cy="512" r="462" fill="none" stroke="url(#snRing)" stroke-width="52"/>
+  <circle cx="512" cy="512" r="368" fill="none" stroke="#96eb5a" stroke-opacity="0.22" stroke-width="8"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle">
+    <text x="322" y="636" font-size="300" fill="url(#snMark)">S</text>
+    <text x="512" y="616" font-size="220" fill="#96eb5a">&#38;</text>
+    <text x="706" y="636" font-size="300" fill="url(#snMark)">N</text>
+  </g>
+</svg>
