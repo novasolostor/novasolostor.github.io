@@ -36,6 +36,25 @@ part.
    creates the homescreen app and verifies every cached file before doing it.
    After one reboot the app works with no PC and no internet.
 
+## Auto-start: the installed app and the site page behave differently on purpose
+
+* **Installed app (homescreen):** runs the exploit by itself the moment it opens.
+  That is upstream behaviour, not something added here: the page's module script
+  (`src/site.js`, last statement) calls `run()` at load time, and `run()` goes
+  straight into `window.wobkot.initialize()` and then the payload queue. There is
+  no start button, no click handler and no prompt anywhere on that path; the
+  pointer page (`/app/index.html`) only checks the cache marker and navigates.
+* **Website page (`ps5/index.html`):** keeps an explicit Start button. That is a
+  choice, not a wait - someone on a PC, or deciding which console and firmware
+  they have, should not have a kernel exploit start because a page loaded.
+
+A retry is a single reload of the same page: a `reloading` flag makes sure the
+countdown, the Retry button and a second click cannot reload twice, and the
+attempt counter lives in sessionStorage, so the next load really is attempt 2 and
+not attempt 1 again. If the previous run already got as far as starting elfldr,
+the new load detects it and stops with "ELF loader already running" instead of
+running the chain again.
+
 ## Rebuilding the page
 
 ```sh

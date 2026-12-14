@@ -63,6 +63,7 @@
   var lastActivity = Date.now();
   var watchdogShown = false;
   var retryTimer = null;
+  var reloading = false;
 
   function readAttempt() {
     var stored = 0;
@@ -95,6 +96,14 @@
     attemptChip.className = 'chip' + (attempt > 1 ? ' chip-retry' : '');
   }
   paintAttempt();
+
+  if (attempt > 1) {
+    var attemptLine = document.createElement('div');
+    attemptLine.className = 'log-line log-info';
+    attemptLine.textContent = '[i] Attempt ' + attempt + ' of ' + MAX_ATTEMPTS +
+      ' - started automatically after the previous run did not finish';
+    output.appendChild(attemptLine);
+  }
 
   function setCheck(text, state) {
     if (!checkChip) return;
@@ -129,6 +138,10 @@
   }
 
   function retryNow() {
+    // The countdown, the button and a second click can all land here. Only the
+    // first one reloads, so a failed attempt never starts the exploit twice.
+    if (reloading) return;
+    reloading = true;
     if (retryTimer) { clearInterval(retryTimer); retryTimer = null; }
     hidePanel();
     // A reload starts a clean document, which is the only retry that cannot
@@ -138,6 +151,8 @@
   }
 
   function startOver() {
+    if (reloading) return;
+    reloading = true;
     clearAttempt();
     if (retryTimer) { clearInterval(retryTimer); retryTimer = null; }
     hidePanel();

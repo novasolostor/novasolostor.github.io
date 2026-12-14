@@ -1,11 +1,11 @@
 {
  "files": {
   "app.js": {
-   "sha256": "804d67ed62f65b3a2b5f7948349bd6e9646b1eddb8eb3226e6801245b6bc065e",
-   "size": 14150
+   "sha256": "0b0fa3f1da1decc83ba0894c21a62dce2e2161e68c00999e99a30257e74e63e4",
+   "size": 14749
   },
   "index.html": {
-   "sha256": "d0966639b6a6511c5a413c399fb1c11ab297cf56effd10853b3d03b2ec21dc65",
+   "sha256": "aaa2ea816c1ad86098c56b492c99300cf9f694f882d249dbbcc483d7e6902aca",
    "size": 2226
   },
   "offsets/10.00.js": {
@@ -253,6 +253,6 @@
    "size": 27426
   }
  },
- "generated": "2026-12-14 00:32 UTC",
+ "generated": "2026-12-14 00:51 UTC",
  "version": "1.0.0-solonova-0.9.0"
 }
